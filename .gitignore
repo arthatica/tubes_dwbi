@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Pentaho PDI binaries/installers (jangan commit file ratusan MB)
+data-integration/
+*.zip
+*.tar.gz
+
+# Local logs / temp
+*.log
+.ipynb_checkpoints/

@@ -1,0 +1,249 @@
+{
+  "source": "raw",
+  "total_valid_rows": 118563,
+  "train_rows": 78054,
+  "train_cancel_rate_pct": 36.44,
+  "test_rows": 40509,
+  "test_cancel_rate_pct": 38.83,
+  "best_at_booking_model": "XGBoost",
+  "risk_band_distribution": {
+    "Low": 62368,
+    "High": 39188,
+    "Medium": 17007
+  },
+  "experiments": {
+    "at_booking_internal_only": [
+      {
+        "model": "LogisticRegression",
+        "roc_auc": 0.8214,
+        "recall": 0.6808,
+        "precision": 0.6752,
+        "f1_score": 0.678,
+        "accuracy": 0.7489,
+        "confusion_matrix": {
+          "tn": 19628,
+          "fp": 5151,
+          "fn": 5021,
+          "tp": 10709
+        },
+        "suite": "at_booking_internal_only"
+      },
+      {
+        "model": "RandomForest",
+        "roc_auc": 0.8456,
+        "recall": 0.5914,
+        "precision": 0.7578,
+        "f1_score": 0.6644,
+        "accuracy": 0.768,
+        "confusion_matrix": {
+          "tn": 21806,
+          "fp": 2973,
+          "fn": 6427,
+          "tp": 9303
+        },
+        "suite": "at_booking_internal_only"
+      },
+      {
+        "model": "XGBoost",
+        "roc_auc": 0.8469,
+        "recall": 0.6561,
+        "precision": 0.7222,
+        "f1_score": 0.6876,
+        "accuracy": 0.7685,
+        "confusion_matrix": {
+          "tn": 20809,
+          "fp": 3970,
+          "fn": 5409,
+          "tp": 10321
+        },
+        "suite": "at_booking_internal_only"
+      },
+      {
+        "model": "LightGBM",
+        "roc_auc": 0.8452,
+        "recall": 0.6576,
+        "precision": 0.7274,
+        "f1_score": 0.6908,
+        "accuracy": 0.7714,
+        "confusion_matrix": {
+          "tn": 20903,
+          "fp": 3876,
+          "fn": 5386,
+          "tp": 10344
+        },
+        "suite": "at_booking_internal_only"
+      }
+    ],
+    "at_booking_with_external": [
+      {
+        "model": "LogisticRegression",
+        "roc_auc": 0.8495,
+        "recall": 0.6738,
+        "precision": 0.713,
+        "f1_score": 0.6929,
+        "accuracy": 0.768,
+        "confusion_matrix": {
+          "tn": 20513,
+          "fp": 4266,
+          "fn": 5131,
+          "tp": 10599
+        },
+        "suite": "at_booking_with_external"
+      },
+      {
+        "model": "RandomForest",
+        "roc_auc": 0.8609,
+        "recall": 0.6364,
+        "precision": 0.7748,
+        "f1_score": 0.6988,
+        "accuracy": 0.787,
+        "confusion_matrix": {
+          "tn": 21870,
+          "fp": 2909,
+          "fn": 5719,
+          "tp": 10011
+        },
+        "suite": "at_booking_with_external"
+      },
+      {
+        "model": "XGBoost",
+        "roc_auc": 0.8652,
+        "recall": 0.6626,
+        "precision": 0.755,
+        "f1_score": 0.7058,
+        "accuracy": 0.7855,
+        "confusion_matrix": {
+          "tn": 21397,
+          "fp": 3382,
+          "fn": 5308,
+          "tp": 10422
+        },
+        "suite": "at_booking_with_external"
+      },
+      {
+        "model": "LightGBM",
+        "roc_auc": 0.8605,
+        "recall": 0.6477,
+        "precision": 0.7605,
+        "f1_score": 0.6996,
+        "accuracy": 0.784,
+        "confusion_matrix": {
+          "tn": 21570,
+          "fp": 3209,
+          "fn": 5541,
+          "tp": 10189
+        },
+        "suite": "at_booking_with_external"
+      }
+    ],
+    "h1_post_booking_comparison": [
+      {
+        "model": "RandomForest",
+        "roc_auc": 0.87,
+        "recall": 0.65,
+        "precision": 0.779,
+        "f1_score": 0.7087,
+        "accuracy": 0.7925,
+        "confusion_matrix": {
+          "tn": 21878,
+          "fp": 2901,
+          "fn": 5505,
+          "tp": 10225
+        },
+        "suite": "h1_post_booking_comparison"
+      },
+      {
+        "model": "XGBoost",
+        "roc_auc": 0.8753,
+        "recall": 0.6873,
+        "precision": 0.763,
+        "f1_score": 0.7232,
+        "accuracy": 0.7957,
+        "confusion_matrix": {
+          "tn": 21421,
+          "fp": 3358,
+          "fn": 4919,
+          "tp": 10811
+        },
+        "suite": "h1_post_booking_comparison"
+      },
+      {
+        "model": "LightGBM",
+        "roc_auc": 0.8688,
+        "recall": 0.6741,
+        "precision": 0.7656,
+        "f1_score": 0.7169,
+        "accuracy": 0.7933,
+        "confusion_matrix": {
+          "tn": 21532,
+          "fp": 3247,
+          "fn": 5127,
+          "tp": 10603
+        },
+        "suite": "h1_post_booking_comparison"
+      }
+    ]
+  },
+  "top_15_feature_importance": [
+    {
+      "feature": "cat__deposit_type_Non Refund",
+      "importance": 0.4127
+    },
+    {
+      "feature": "cat__deposit_type_No Deposit",
+      "importance": 0.1727
+    },
+    {
+      "feature": "cat__market_segment_Online TA",
+      "importance": 0.0523
+    },
+    {
+      "feature": "num__required_car_parking_spaces",
+      "importance": 0.052
+    },
+    {
+      "feature": "num__previous_cancellations",
+      "importance": 0.0491
+    },
+    {
+      "feature": "num__is_domestic",
+      "importance": 0.0227
+    },
+    {
+      "feature": "num__total_of_special_requests",
+      "importance": 0.0187
+    },
+    {
+      "feature": "num__distance_to_pt_km",
+      "importance": 0.0118
+    },
+    {
+      "feature": "cat__customer_type_Transient",
+      "importance": 0.0111
+    },
+    {
+      "feature": "cat__hotel_Resort Hotel",
+      "importance": 0.0086
+    },
+    {
+      "feature": "num__fx_supported",
+      "importance": 0.008
+    },
+    {
+      "feature": "num__previous_bookings_not_canceled",
+      "importance": 0.0074
+    },
+    {
+      "feature": "cat__market_segment_Offline TA/TO",
+      "importance": 0.0072
+    },
+    {
+      "feature": "cat__region_Europe",
+      "importance": 0.0068
+    },
+    {
+      "feature": "cat__hotel_City Hotel",
+      "importance": 0.0067
+    }
+  ]
+}
