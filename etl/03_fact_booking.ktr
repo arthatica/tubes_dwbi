@@ -1,0 +1,637 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<transformation>
+  <info>
+    <name>03_fact_booking</name>
+    <description>Cleanse stg.stg_hbd, lookup surrogate keys, and load dw.fact_booking</description>
+    <extended_description/>
+    <trans_version/>
+    <trans_type>Normal</trans_type>
+    <directory>/</directory>
+    <parameters/>
+    <log>
+      <trans-log-table><connection/><schema/><table/><size_limit_lines/><interval/><timeout_days/><field><id>ID_BATCH</id><enabled>Y</enabled><name>ID_BATCH</name></field><field><id>CHANNEL_ID</id><enabled>Y</enabled><name>CHANNEL_ID</name></field><field><id>TRANSNAME</id><enabled>Y</enabled><name>TRANSNAME</name></field><field><id>STATUS</id><enabled>Y</enabled><name>STATUS</name></field><field><id>LINES_READ</id><enabled>Y</enabled><name>LINES_READ</name></field><field><id>LINES_WRITTEN</id><enabled>Y</enabled><name>LINES_WRITTEN</name></field><field><id>LINES_UPDATED</id><enabled>Y</enabled><name>LINES_UPDATED</name></field><field><id>LINES_INPUT</id><enabled>Y</enabled><name>LINES_INPUT</name></field><field><id>LINES_OUTPUT</id><enabled>Y</enabled><name>LINES_OUTPUT</name></field><field><id>LINES_REJECTED</id><enabled>Y</enabled><name>LINES_REJECTED</name></field><field><id>ERRORS</id><enabled>Y</enabled><name>ERRORS</name></field><field><id>STARTDATE</id><enabled>Y</enabled><name>STARTDATE</name></field><field><id>ENDDATE</id><enabled>Y</enabled><name>ENDDATE</name></field><field><id>LOGDATE</id><enabled>Y</enabled><name>LOGDATE</name></field><field><id>DEPDATE</id><enabled>Y</enabled><name>DEPDATE</name></field><field><id>REPLAYDATE</id><enabled>Y</enabled><name>REPLAYDATE</name></field><field><id>LOG_FIELD</id><enabled>Y</enabled><name>LOG_FIELD</name></field></trans-log-table>
+    </log>
+    <maxdate><connection/><table/><field/><offset>0.0</offset><maxdiff>0.0</maxdiff></maxdate>
+    <size_rowset>10000</size_rowset>
+    <sleep_time_empty>50</sleep_time_empty>
+    <sleep_time_full>50</sleep_time_full>
+    <unique_connections>N</unique_connections>
+    <feedback_shown>Y</feedback_shown>
+    <feedback_size>50000</feedback_size>
+    <using_thread_priorities>Y</using_thread_priorities>
+    <shared_objects_file/>
+    <capture_step_performance>N</capture_step_performance>
+    <step_performance_capturing_delay>1000</step_performance_capturing_delay>
+    <step_performance_capturing_size_limit>100</step_performance_capturing_size_limit>
+    <dependencies/>
+    <partitionschemas/>
+    <slaveservers/>
+    <clusterschemas/>
+    <created_user>-</created_user>
+    <created_date>2026/12/14 19:40:00.000</created_date>
+    <modified_user>-</modified_user>
+    <modified_date>2026/12/14 19:40:00.000</modified_date>
+    <key_for_session_key>H4sIAAAAAAAAAAMAAAAAAAAAAAA=</key_for_session_key>
+    <is_key_private>N</is_key_private>
+  </info>
+  <notepads/>
+  <connection>
+    <name>XAMPP_DWBI</name>
+    <server>localhost</server>
+    <type>MYSQL</type>
+    <access>Native</access>
+    <database>dw</database>
+    <port>3306</port>
+    <username>root</username>
+    <password>Encrypted </password>
+    <servername/>
+    <data_tablespace/>
+    <index_tablespace/>
+    <attributes>
+      <attribute><code>EXTRA_OPTION_MYSQL.allowPublicKeyRetrieval</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.rewriteBatchedStatements</code><attribute>true</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.serverTimezone</code><attribute>UTC</attribute></attribute>
+      <attribute><code>EXTRA_OPTION_MYSQL.useSSL</code><attribute>false</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_LOWERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>FORCE_IDENTIFIERS_TO_UPPERCASE</code><attribute>N</attribute></attribute>
+      <attribute><code>IS_CLUSTERED</code><attribute>N</attribute></attribute>
+      <attribute><code>PORT_NUMBER</code><attribute>3306</attribute></attribute>
+      <attribute><code>PRESERVE_RESERVED_WORD_CASE</code><attribute>Y</attribute></attribute>
+      <attribute><code>QUOTE_ALL_FIELDS</code><attribute>N</attribute></attribute>
+      <attribute><code>STREAM_RESULTS</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_BOOLEAN_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>SUPPORTS_TIMESTAMP_DATA_TYPE</code><attribute>Y</attribute></attribute>
+      <attribute><code>USE_POOLING</code><attribute>N</attribute></attribute>
+    </attributes>
+  </connection>
+  <order>
+    <hop>
+      <from>Read &amp; Cleanse stg_hbd</from>
+      <to>Filter Valid Bookings</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Filter Valid Bookings</from>
+      <to>Lookup dim_date arrival</to>
+      <enabled>Y</enabled><evaluation>true</evaluation>
+    </hop>
+    <hop>
+      <from>Filter Valid Bookings</from>
+      <to>Dummy Invalid Rows</to>
+      <enabled>Y</enabled><evaluation>false</evaluation>
+    </hop>
+    <hop>
+      <from>Lookup dim_date arrival</from>
+      <to>Lookup dim_date booking</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_date booking</from>
+      <to>Lookup dim_date status</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_date status</from>
+      <to>Lookup dim_hotel</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_hotel</from>
+      <to>Lookup dim_country</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_country</from>
+      <to>Lookup dim_channel</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_channel</from>
+      <to>Lookup dim_booking_terms</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_booking_terms</from>
+      <to>Lookup dim_room</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_room</from>
+      <to>Lookup dim_weather</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_weather</from>
+      <to>Lookup dim_origin_holiday</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_origin_holiday</from>
+      <to>Lookup dim_fx</to>
+      <enabled>Y</enabled>
+    </hop>
+    <hop>
+      <from>Lookup dim_fx</from>
+      <to>Table output fact_booking</to>
+      <enabled>Y</enabled>
+    </hop>
+  </order>
+  <step>
+    <name>Read &amp; Cleanse stg_hbd</name>
+    <type>TableInput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <sql>SELECT
+  stg_row_id,
+  hotel,
+  is_canceled,
+  lead_time,
+  stays_in_weekend_nights,
+  stays_in_week_nights,
+  adults,
+  CASE
+    WHEN children IS NULL OR TRIM(children) IN (&#x27;&#x27;, &#x27;NA&#x27;, &#x27;NaN&#x27;, &#x27;NULL&#x27;) THEN 0
+    ELSE CAST(CAST(TRIM(children) AS DECIMAL(10,0)) AS SIGNED)
+  END AS children,
+  babies,
+  COALESCE(NULLIF(TRIM(meal), &#x27;&#x27;), &#x27;Unknown&#x27;) AS meal,
+  CASE
+    WHEN country IS NULL OR TRIM(country) IN (&#x27;&#x27;, &#x27;NULL&#x27;) THEN &#x27;UNK&#x27;
+    WHEN TRIM(country) = &#x27;CN&#x27; THEN &#x27;CHN&#x27;
+    WHEN TRIM(country) = &#x27;TMP&#x27; THEN &#x27;TLS&#x27;
+    ELSE TRIM(country)
+  END AS country_iso3,
+  COALESCE(NULLIF(TRIM(market_segment), &#x27;&#x27;), &#x27;Unknown&#x27;) AS market_segment,
+  COALESCE(NULLIF(TRIM(distribution_channel), &#x27;&#x27;), &#x27;Unknown&#x27;) AS distribution_channel,
+  CASE WHEN is_repeated_guest = 1 THEN 1 ELSE 0 END AS is_repeated_guest,
+  previous_cancellations,
+  previous_bookings_not_canceled,
+  COALESCE(NULLIF(TRIM(reserved_room_type), &#x27;&#x27;), &#x27;UNK&#x27;) AS reserved_room_type,
+  COALESCE(NULLIF(TRIM(assigned_room_type), &#x27;&#x27;), &#x27;UNK&#x27;) AS assigned_room_type,
+  CASE WHEN reserved_room_type &lt;&gt; assigned_room_type THEN 1 ELSE 0 END AS room_changed,
+  booking_changes,
+  COALESCE(NULLIF(TRIM(deposit_type), &#x27;&#x27;), &#x27;Unknown&#x27;) AS deposit_type,
+  CASE WHEN TRIM(COALESCE(agent, &#x27;NULL&#x27;)) &lt;&gt; &#x27;NULL&#x27; AND TRIM(agent) &lt;&gt; &#x27;&#x27; THEN 1 ELSE 0 END AS has_agent,
+  CASE WHEN TRIM(COALESCE(company, &#x27;NULL&#x27;)) &lt;&gt; &#x27;NULL&#x27; AND TRIM(company) &lt;&gt; &#x27;&#x27; THEN 1 ELSE 0 END AS has_company,
+  days_in_waiting_list,
+  COALESCE(NULLIF(TRIM(customer_type), &#x27;&#x27;), &#x27;Unknown&#x27;) AS customer_type,
+  adr,
+  required_car_parking_spaces,
+  total_of_special_requests,
+  STR_TO_DATE(CONCAT(arrival_date_year, &#x27;-&#x27;, arrival_date_month, &#x27;-&#x27;, arrival_date_day_of_month), &#x27;%Y-%M-%e&#x27;) AS arrival_date,
+  DATE_SUB(STR_TO_DATE(CONCAT(arrival_date_year, &#x27;-&#x27;, arrival_date_month, &#x27;-&#x27;, arrival_date_day_of_month), &#x27;%Y-%M-%e&#x27;), INTERVAL lead_time DAY) AS booking_date,
+  reservation_status_date,
+  (stays_in_weekend_nights + stays_in_week_nights) AS total_nights,
+  (adults + CASE WHEN children IS NULL OR TRIM(children) IN (&#x27;&#x27;, &#x27;NA&#x27;, &#x27;NaN&#x27;, &#x27;NULL&#x27;) THEN 0 ELSE CAST(CAST(TRIM(children) AS DECIMAL(10,0)) AS SIGNED) END + babies) AS total_guests,
+  (adr * (stays_in_weekend_nights + stays_in_week_nights)) AS estimated_revenue,
+  CASE WHEN is_canceled = 1 THEN (adr * (stays_in_weekend_nights + stays_in_week_nights)) ELSE 0 END AS revenue_lost,
+  CASE WHEN is_canceled = 0 THEN (stays_in_weekend_nights + stays_in_week_nights) ELSE 0 END AS room_nights_sold
+FROM stg.stg_hbd</sql>
+    <limit>0</limit>
+    <lookup/>
+    <execute_each_row>N</execute_each_row>
+    <variables_active>N</variables_active>
+    <lazy_conversion_active>N</lazy_conversion_active>
+    <cached_row_meta_active>N</cached_row_meta_active>
+    <row-meta/>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>100</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Filter Valid Bookings</name>
+    <type>FilterRows</type>
+    <description>Drop rows with total_guests &lt;= 0, total_nights &lt;= 0, adr &lt; 0, or adr &gt; 1000</description>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <send_true_to>Lookup dim_date arrival</send_true_to>
+    <send_false_to>Dummy Invalid Rows</send_false_to>
+    <compare>
+      <condition>
+        <negated>N</negated>
+        <conditions>
+          <condition>
+            <negated>N</negated>
+            <leftvalue>total_guests</leftvalue>
+            <function>&gt;</function>
+            <rightvalue/>
+            <value><name>constant</name><type>Integer</type><text>0</text><length>-1</length><precision>0</precision><isnull>N</isnull><mask>####0;-####0</mask></value>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>total_nights</leftvalue>
+            <function>&gt;</function>
+            <rightvalue/>
+            <value><name>constant</name><type>Integer</type><text>0</text><length>-1</length><precision>0</precision><isnull>N</isnull><mask>####0;-####0</mask></value>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>adr</leftvalue>
+            <function>&gt;=</function>
+            <rightvalue/>
+            <value><name>constant</name><type>Number</type><text>0.0</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask>####0.0#########;-####0.0#########</mask></value>
+          </condition>
+          <condition>
+            <negated>N</negated>
+            <operator>AND</operator>
+            <leftvalue>adr</leftvalue>
+            <function>&lt;=</function>
+            <rightvalue/>
+            <value><name>constant</name><type>Number</type><text>1000.0</text><length>-1</length><precision>-1</precision><isnull>N</isnull><mask>####0.0#########;-####0.0#########</mask></value>
+          </condition>
+        </conditions>
+      </condition>
+    </compare>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>260</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Dummy Invalid Rows</name>
+    <type>Dummy</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>260</xloc><yloc>260</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_date arrival</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_date</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>arrival_date</name><field>full_date</field><condition>=</condition><name2/></key>
+      <value><name>date_key</name><rename>arrival_date_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>420</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_date booking</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_date</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>booking_date</name><field>full_date</field><condition>=</condition><name2/></key>
+      <value><name>date_key</name><rename>booking_date_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>580</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_date status</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_date</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>reservation_status_date</name><field>full_date</field><condition>=</condition><name2/></key>
+      <value><name>date_key</name><rename>status_date_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>740</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_hotel</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_hotel</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>hotel</name><field>hotel_type</field><condition>=</condition><name2/></key>
+      <value><name>hotel_key</name><rename>hotel_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>900</xloc><yloc>120</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_country</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_country</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>country_iso3</name><field>iso3</field><condition>=</condition><name2/></key>
+      <value><name>country_key</name><rename>country_key</rename><default>-1</default><type>Integer</type></value>
+      <value><name>currency_code</name><rename>currency_code</rename><default>UNK</default><type>String</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>900</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_channel</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_channel</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>market_segment</name><field>market_segment</field><condition>=</condition><name2/></key>
+      <key><name>distribution_channel</name><field>distribution_channel</field><condition>=</condition><name2/></key>
+      <key><name>has_agent</name><field>has_agent</field><condition>=</condition><name2/></key>
+      <key><name>has_company</name><field>has_company</field><condition>=</condition><name2/></key>
+      <value><name>channel_key</name><rename>channel_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>740</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_booking_terms</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_booking_terms</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>deposit_type</name><field>deposit_type</field><condition>=</condition><name2/></key>
+      <key><name>customer_type</name><field>customer_type</field><condition>=</condition><name2/></key>
+      <key><name>meal</name><field>meal</field><condition>=</condition><name2/></key>
+      <key><name>is_repeated_guest</name><field>is_repeated_guest</field><condition>=</condition><name2/></key>
+      <value><name>booking_terms_key</name><rename>booking_terms_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>580</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_room</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_room</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>reserved_room_type</name><field>reserved_room_type</field><condition>=</condition><name2/></key>
+      <key><name>assigned_room_type</name><field>assigned_room_type</field><condition>=</condition><name2/></key>
+      <key><name>room_changed</name><field>room_changed</field><condition>=</condition><name2/></key>
+      <value><name>room_key</name><rename>room_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>420</xloc><yloc>240</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_weather</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_weather</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>arrival_date</name><field>weather_date</field><condition>=</condition><name2/></key>
+      <key><name>hotel</name><field>hotel_type</field><condition>=</condition><name2/></key>
+      <value><name>weather_key</name><rename>weather_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>420</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_origin_holiday</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_origin_holiday</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>arrival_date</name><field>holiday_date</field><condition>=</condition><name2/></key>
+      <key><name>country_iso3</name><field>country_iso3</field><condition>=</condition><name2/></key>
+      <value><name>origin_holiday_key</name><rename>origin_holiday_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>580</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Lookup dim_fx</name>
+    <type>DBLookup</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <cache>Y</cache>
+    <cache_load_all>Y</cache_load_all>
+    <cache_size>0</cache_size>
+    <lookup>
+      <schema>dw</schema>
+      <table>dim_fx</table>
+      <orderby/>
+      <fail_on_multiple>N</fail_on_multiple>
+      <eat_row_on_failure>N</eat_row_on_failure>
+      <key><name>booking_date</name><field>fx_date</field><condition>=</condition><name2/></key>
+      <key><name>currency_code</name><field>currency_code</field><condition>=</condition><name2/></key>
+      <value><name>fx_key</name><rename>fx_key</rename><default>-1</default><type>Integer</type></value>
+    </lookup>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>740</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step>
+    <name>Table output fact_booking</name>
+    <type>TableOutput</type>
+    <description/>
+    <distribute>Y</distribute>
+    <custom_distribution/>
+    <copies>1</copies>
+    <partitioning><method>none</method><schema_name/></partitioning>
+    <connection>XAMPP_DWBI</connection>
+    <schema>dw</schema>
+    <table>fact_booking</table>
+    <commit>5000</commit>
+    <truncate>N</truncate>
+    <ignore_errors>N</ignore_errors>
+    <use_batch>Y</use_batch>
+    <specify_fields>Y</specify_fields>
+    <partitioning_enabled>N</partitioning_enabled>
+    <partitioning_field/>
+    <partitioning_daily>N</partitioning_daily>
+    <partitioning_monthly>Y</partitioning_monthly>
+    <tablename_in_field>N</tablename_in_field>
+    <tablename_field/>
+    <tablename_in_table>Y</tablename_in_table>
+    <return_keys>N</return_keys>
+    <return_field/>
+    <fields>
+      <field><column_name>stg_row_id</column_name><stream_name>stg_row_id</stream_name></field>
+      <field><column_name>arrival_date_key</column_name><stream_name>arrival_date_key</stream_name></field>
+      <field><column_name>booking_date_key</column_name><stream_name>booking_date_key</stream_name></field>
+      <field><column_name>status_date_key</column_name><stream_name>status_date_key</stream_name></field>
+      <field><column_name>hotel_key</column_name><stream_name>hotel_key</stream_name></field>
+      <field><column_name>country_key</column_name><stream_name>country_key</stream_name></field>
+      <field><column_name>channel_key</column_name><stream_name>channel_key</stream_name></field>
+      <field><column_name>booking_terms_key</column_name><stream_name>booking_terms_key</stream_name></field>
+      <field><column_name>room_key</column_name><stream_name>room_key</stream_name></field>
+      <field><column_name>weather_key</column_name><stream_name>weather_key</stream_name></field>
+      <field><column_name>origin_holiday_key</column_name><stream_name>origin_holiday_key</stream_name></field>
+      <field><column_name>fx_key</column_name><stream_name>fx_key</stream_name></field>
+      <field><column_name>is_canceled</column_name><stream_name>is_canceled</stream_name></field>
+      <field><column_name>lead_time</column_name><stream_name>lead_time</stream_name></field>
+      <field><column_name>stays_in_weekend_nights</column_name><stream_name>stays_in_weekend_nights</stream_name></field>
+      <field><column_name>stays_in_week_nights</column_name><stream_name>stays_in_week_nights</stream_name></field>
+      <field><column_name>adults</column_name><stream_name>adults</stream_name></field>
+      <field><column_name>children</column_name><stream_name>children</stream_name></field>
+      <field><column_name>babies</column_name><stream_name>babies</stream_name></field>
+      <field><column_name>adr</column_name><stream_name>adr</stream_name></field>
+      <field><column_name>booking_changes</column_name><stream_name>booking_changes</stream_name></field>
+      <field><column_name>days_in_waiting_list</column_name><stream_name>days_in_waiting_list</stream_name></field>
+      <field><column_name>required_car_parking_spaces</column_name><stream_name>required_car_parking_spaces</stream_name></field>
+      <field><column_name>total_of_special_requests</column_name><stream_name>total_of_special_requests</stream_name></field>
+      <field><column_name>previous_cancellations</column_name><stream_name>previous_cancellations</stream_name></field>
+      <field><column_name>previous_bookings_not_canceled</column_name><stream_name>previous_bookings_not_canceled</stream_name></field>
+      <field><column_name>total_nights</column_name><stream_name>total_nights</stream_name></field>
+      <field><column_name>total_guests</column_name><stream_name>total_guests</stream_name></field>
+      <field><column_name>estimated_revenue</column_name><stream_name>estimated_revenue</stream_name></field>
+      <field><column_name>revenue_lost</column_name><stream_name>revenue_lost</stream_name></field>
+      <field><column_name>room_nights_sold</column_name><stream_name>room_nights_sold</stream_name></field>
+    </fields>
+    <attributes/>
+    <cluster_schema/>
+    <remotesteps><input/><output/></remotesteps>
+    <GUI><xloc>900</xloc><yloc>360</yloc><draw>Y</draw></GUI>
+  </step>
+  <step_error_handling/>
+  <slave-step-copy-partition-distribution/>
+  <slave_transformation>N</slave_transformation>
+  <attributes/>
+</transformation>

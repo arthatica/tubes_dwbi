@@ -1,0 +1,133 @@
+{
+  "model_name": "XGBoost Classifier (At-Booking Full: Internal + External DW)",
+  "train_rows": 78054,
+  "test_rows": 40509,
+  "num_cols": [
+    "lead_time",
+    "arrival_month_num",
+    "arrival_date_week_number",
+    "stays_in_weekend_nights",
+    "stays_in_week_nights",
+    "total_nights",
+    "adults",
+    "children",
+    "babies",
+    "total_guests",
+    "is_repeated_guest",
+    "previous_cancellations",
+    "previous_bookings_not_canceled",
+    "adr",
+    "required_car_parking_spaces",
+    "total_of_special_requests",
+    "has_agent",
+    "has_company",
+    "temp_max",
+    "temp_min",
+    "precipitation_sum",
+    "sunshine_duration",
+    "wind_speed_max",
+    "is_rainy",
+    "is_pt_holiday",
+    "is_holiday_origin",
+    "holiday_supported",
+    "distance_to_pt_km",
+    "is_domestic",
+    "is_eurozone",
+    "fx_supported",
+    "fx_pct_change_30d"
+  ],
+  "cat_cols": [
+    "hotel",
+    "meal",
+    "market_segment",
+    "distribution_channel",
+    "reserved_room_type",
+    "deposit_type",
+    "customer_type",
+    "region"
+  ],
+  "metrics_test_2017": {
+    "roc_auc": 0.8669,
+    "recall": 0.6697,
+    "precision": 0.7537,
+    "f1_score": 0.7093,
+    "accuracy": 0.7868
+  },
+  "categories": {
+    "hotel": [
+      "City Hotel",
+      "Resort Hotel"
+    ],
+    "meal": [
+      "BB",
+      "FB",
+      "HB",
+      "SC",
+      "Undefined"
+    ],
+    "market_segment": [
+      "Aviation",
+      "Complementary",
+      "Corporate",
+      "Direct",
+      "Groups",
+      "Offline TA/TO",
+      "Online TA",
+      "Undefined"
+    ],
+    "distribution_channel": [
+      "Corporate",
+      "Direct",
+      "GDS",
+      "TA/TO",
+      "Undefined"
+    ],
+    "reserved_room_type": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "L"
+    ],
+    "deposit_type": [
+      "No Deposit",
+      "Non Refund",
+      "Refundable"
+    ],
+    "customer_type": [
+      "Contract",
+      "Group",
+      "Transient",
+      "Transient-Party"
+    ],
+    "region": [
+      "Africa",
+      "Americas",
+      "Antarctic",
+      "Asia",
+      "Europe",
+      "Oceania",
+      "Unknown"
+    ]
+  },
+  "external_medians": {
+    "temp_max": 21.4,
+    "temp_min": 15.6,
+    "precipitation_sum": 0.0,
+    "sunshine_duration": 42237.63,
+    "wind_speed_max": 22.7,
+    "is_rainy": 0.0,
+    "is_pt_holiday": 0.0,
+    "is_holiday_origin": 0.0,
+    "holiday_supported": 1.0,
+    "distance_to_pt_km": 1219.59,
+    "is_domestic": 0.0,
+    "is_eurozone": 1.0,
+    "fx_supported": 1.0,
+    "fx_pct_change_30d": 0.0
+  }
+}

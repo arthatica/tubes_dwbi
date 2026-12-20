@@ -189,11 +189,11 @@ def load_from_dw(db_url: str) -> pd.DataFrame:
         CASE WHEN dwth.is_rainy THEN 1 ELSE 0 END AS is_rainy,
         CASE WHEN dd_arr.is_pt_holiday THEN 1 ELSE 0 END AS is_pt_holiday,
         CASE WHEN doh.is_holiday_origin THEN 1 ELSE 0 END AS is_holiday_origin,
-        CASE WHEN doh.holiday_supported THEN 1 ELSE 0 END AS holiday_supported,
+        CASE WHEN dco.holiday_supported THEN 1 ELSE 0 END AS holiday_supported,
         dco.distance_to_pt_km,
         CASE WHEN dco.is_domestic THEN 1 ELSE 0 END AS is_domestic,
         CASE WHEN dco.is_eurozone THEN 1 ELSE 0 END AS is_eurozone,
-        CASE WHEN dfx.fx_supported THEN 1 ELSE 0 END AS fx_supported,
+        CASE WHEN (dco.is_eurozone OR dfx.fx_supported) THEN 1 ELSE 0 END AS fx_supported,
         COALESCE(dfx.pct_change_30d, 0.0) AS fx_pct_change_30d,
         f.booking_changes,
         f.days_in_waiting_list,
@@ -396,14 +396,23 @@ def main() -> None:
             pred_df[["raw_row_id", "cancel_probability", "cancel_risk_band"]].rename(
                 columns={"raw_row_id": "booking_key"}
             ).to_sql("_tmp_preds", conn, if_exists="replace", index=False)
-            conn.execute(text("""
-                UPDATE dw.fact_booking f
-                SET cancel_probability = t.cancel_probability,
-                    cancel_risk_band = t.cancel_risk_band
-                FROM _tmp_preds t
-                WHERE f.booking_key = t.booking_key;
-                DROP TABLE _tmp_preds;
-            """))
+            if engine.dialect.name in ("mysql", "mariadb"):
+                conn.execute(text("""
+                    UPDATE dw.fact_booking f
+                    JOIN _tmp_preds t ON f.booking_key = t.booking_key
+                    SET f.cancel_probability = t.cancel_probability,
+                        f.cancel_risk_band = t.cancel_risk_band
+                """))
+                conn.execute(text("DROP TABLE _tmp_preds"))
+            else:
+                conn.execute(text("""
+                    UPDATE dw.fact_booking f
+                    SET cancel_probability = t.cancel_probability,
+                        cancel_risk_band = t.cancel_risk_band
+                    FROM _tmp_preds t
+                    WHERE f.booking_key = t.booking_key;
+                    DROP TABLE _tmp_preds;
+                """))
         print("Updated dw.fact_booking with cancel_probability and cancel_risk_band.")
 
     band_counts = pred_df["cancel_risk_band"].value_counts().to_dict()

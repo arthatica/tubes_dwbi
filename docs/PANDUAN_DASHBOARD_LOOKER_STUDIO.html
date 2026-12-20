@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panduan Dashboard Looker Studio — Tubes DWBI (Hotel Booking Demand)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --code-bg: #0f172a;
+      --code-fg: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: 14px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.18);
+    }
+    header.hero h1 { margin: 0 0 8px; font-size: 1.75rem; }
+    header.hero p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badge {
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: #1e3a8a;
+      border-bottom: 2px solid #dbeafe;
+      padding-bottom: 6px;
+    }
+    h3 { margin: 18px 0 8px; font-size: 1.02rem; color: #0f172a; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f1f5f9; font-weight: 600; }
+    code, pre {
+      font-family: 'Cascadia Code', Consolas, 'Courier New', monospace;
+    }
+    code {
+      background: #f1f5f9;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      color: #0f172a;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      margin: 6px 0 12px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green); }
+    .pill-red { background: var(--red-bg); color: var(--red); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber); }
+    .pill-blue { background: #dbeafe; color: #1d4ed8; }
+    .callout {
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+    }
+    .step-num {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-right: 8px;
+    }
+    ul.check { list-style: none; padding-left: 4px; }
+    ul.check li::before { content: "☐ "; font-weight: 700; color: var(--primary); margin-right: 4px; }
+
+    /* Visual Mockup of Final 1-Page Looker Studio Dashboard */
+    .mockup {
+      background: #f1f5f9;
+      border: 2px solid #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .mk-header {
+      background: #1e3a8a;
+      color: #fff;
+      border-radius: 6px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mk-title { font-weight: 700; font-size: 0.95rem; }
+    .mk-sub { font-size: 0.72rem; opacity: 0.85; }
+    .mk-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mk-filter {
+      background: #fff;
+      color: #0f172a;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .mk-kpis {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 900px) { .mk-kpis { grid-template-columns: repeat(2, 1fr); } }
+    .mk-kpi {
+      background: #fff;
+      border-radius: 6px;
+      padding: 10px;
+      border-top: 4px solid #2563eb;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .mk-kpi.bad { border-top-color: #dc2626; }
+    .mk-kpi.good { border-top-color: #16a34a; }
+    .mk-kpi .lbl { font-size: 0.68rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .mk-kpi .val { font-size: 1.15rem; font-weight: 800; margin: 4px 0 2px; }
+    .mk-kpi.bad .val { color: #b91c1c; }
+    .mk-kpi.good .val { color: #15803d; }
+    .mk-kpi .cmp { font-size: 0.66rem; color: var(--muted); }
+    .mk-row-2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .mk-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr 1.1fr;
+      gap: 10px;
+    }
+    @media (max-width: 900px) { .mk-row-2, .mk-row-3 { grid-template-columns: 1fr; } }
+    .mk-box {
+      background: #fff;
+      border-radius: 6px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      font-size: 0.78rem;
+    }
+    .mk-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      color: #1e3a8a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bar-row { display: flex; align-items: center; gap: 6px; margin: 4px 0; font-size: 0.72rem; }
+    .bar-lbl { width: 92px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; background: #e2e8f0; border-radius: 4px; height: 12px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; }
+    .donut-wrap { display: flex; align-items: center; gap: 14px; }
+    .donut {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: conic-gradient(#16a34a 0% 52.2%, #f59e0b 52.2% 66.9%, #dc2626 66.9% 100%);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .donut::after {
+      content: "118.5K\A booking";
+      white-space: pre;
+      text-align: center;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #0f172a;
+      position: absolute;
+      inset: 18px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+    .legend div { font-size: 0.72rem; margin: 3px 0; display: flex; align-items: center; gap: 6px; }
+    .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+    .mk-footer {
+      margin-top: 8px;
+      font-size: 0.68rem;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn-print {
+      background: #ffffff;
+      color: #1e3a8a;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: #e0e7ff; }
+    @media print { .btn-print { display: none; } body { background: #fff; } }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header class="hero">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+      <div>
+        <h1>Panduan Pembuatan Dashboard Looker Studio (1 Halaman)</h1>
+        <p>Tugas Besar DW &amp; BI (BBK3BAB3) — <strong>Penurunan Pembatalan Reservasi &amp; Perlindungan Pendapatan Hotel</strong> (<em>Hotel Booking Demand</em>)</p>
+      </div>
+      <button class="btn-print" onclick="window.print()">Cetak / Save PDF</button>
+    </div>
+    <div class="badge-row">
+      <span class="badge">Single-Screen Paradigm (16:9)</span>
+      <span class="badge">118.563 Baris Valid</span>
+      <span class="badge">6 KPI BSC + Prediksi ML XGBoost</span>
+      <span class="badge">Sumber: dw_dashboard_dataset.csv</span>
+    </div>
+  </header>
+
+  <!-- BAGIAN 1: FILE YANG DI-SHARE -->
+  <section class="card">
+    <h2>1. Paket File yang Harus Dikirim ke Teman (Pembuat Dashboard)</h2>
+    <p>Kirim paket file berikut agar temanmu punya data lengkap yang sudah melewati ETL Pentaho &amp; prediksi Data Mining (tidak perlu install XAMPP atau Python):</p>
+    <table>
+      <thead>
+        <tr>
+          <th>File</th>
+          <th>Status</th>
+          <th>Fungsi untuk Pembuat Dashboard</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>dw_dashboard_dataset.csv</code></td>
+          <td><span class="pill pill-red">WAJIB</span></td>
+          <td>Dataset utama matang (<strong>118.563 baris × 46 kolom</strong>) hasil join <code>dw.fact_booking</code> + 9 dimensi + skor prediksi ML (<code>cancel_probability</code>, <code>cancel_risk_band</code>). Langsung upload ke Looker Studio.</td>
+        </tr>
+        <tr>
+          <td><code>docs/PANDUAN_DASHBOARD_LOOKER_STUDIO.html</code></td>
+          <td><span class="pill pill-red">WAJIB</span></td>
+          <td>Panduan ini — berisi rumus <em>Calculated Fields</em>, konfigurasi chart, warna semantik, dan contoh hasil akhir.</td>
+        </tr>
+        <tr>
+          <td><code>docs/ml_results.json</code> &amp; <code>docs/ML_REPORT.md</code></td>
+          <td><span class="pill pill-amber">PENDUKUNG</span></td>
+          <td>Sumber angka resmi akurasi model (<code>ROC-AUC 0,8669</code>, <code>Recall 66,97%</code>, <code>FN/FP</code>) untuk catatan model di footer dashboard.</td>
+        </tr>
+        <tr>
+          <td><code>docs/OLAP_REPORT.md</code></td>
+          <td><span class="pill pill-amber">PENDUKUNG</span></td>
+          <td>Cross-check angka agregasi (Roll-Up, Drill-Down, Slice, Dice, Pivot) agar angka di Looker Studio 100% cocok dengan query SQL.</td>
+        </tr>
+        <tr>
+          <td><code>docs/EDA_REPORT.md</code></td>
+          <td><span class="pill pill-blue">REFERENSI</span></td>
+          <td>Konteks domain (alasan duplikat dipertahankan, anomali <code>Non Refund = 99,36%</code>, batasan data).</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>Tip:</strong> Jangan kirim folder <code>.venv/</code> (ukurannya ratusan MB). Cukup kirim <strong><code>dw_dashboard_dataset.csv</code></strong> + file HTML ini (dan dokumen <code>docs/</code> jika perlu referensi).
+    </div>
+  </section>
+
+  <!-- BAGIAN 2: STEP-BY-STEP SETUP -->
+  <section class="card">
+    <h2>2. Step-by-Step Setup di Google Looker Studio</h2>
+
+    <h3><span class="step-num">1</span>Import Dataset CSV</h3>
+    <ol>
+      <li>Buka <strong>https://lookerstudio.google.com</strong> dan login dengan akun Google.</li>
+      <li>Klik <strong>Create → Report</strong> (atau <em>Blank Report</em>).</li>
+      <li>Pilih konektor <strong>File Upload</strong> → unggah <strong><code>dw_dashboard_dataset.csv</code></strong>.</li>
+      <li>Tunggu status hijau (<em>Processed</em>), lalu klik <strong>Add → Add to Report</strong>.</li>
+    </ol>
+
+    <h3><span class="step-num">2</span>Cek Tipe Data Kolom Penting (Panel <em>Data</em> / <em>Resource → Manage added data sources</em>)</h3>
+    <table>
+      <thead><tr><th>Kolom</th><th>Tipe Data Wajib</th><th>Peran</th></tr></thead>
+      <tbody>
+        <tr><td><code>arrival_date</code>, <code>booking_date</code></td><td><strong>Date</strong> (YYYY-MM-DD)</td><td>Dimensi waktu / filter tren bulanan</td></tr>
+        <tr><td><code>arrival_year</code>, <code>hotel_type</code>, <code>market_segment</code>, <code>deposit_type</code>, <code>country_name</code>, <code>region</code>, <code>cancel_risk_band</code></td><td><strong>Text</strong> (<code>arrival_year</code> boleh Text/Number)</td><td>Dimension / Dropdown Control</td></tr>
+        <tr><td><code>is_rainy</code>, <code>is_pt_holiday</code>, <code>is_domestic</code></td><td><strong>Boolean</strong> atau Number (0/1)</td><td>Analisis faktor eksternal DW</td></tr>
+        <tr><td><code>adr</code>, <code>estimated_revenue</code>, <code>revenue_lost</code>, <code>total_nights</code>, <code>room_nights_sold</code>, <code>cancel_probability</code>, <code>is_canceled</code></td><td><strong>Number</strong> (Currency EUR untuk kolom uang)</td><td>Metric / Rumus KPI</td></tr>
+      </tbody>
+    </table>
+
+    <h3><span class="step-num">3</span>Pengaturan Kanvas (Wajib 1 Halaman / <em>Single-Screen Paradigm</em>)</h3>
+    <p>Klik area kosong kanvas → menu <strong>Page → Current page settings → Style</strong>:</p>
+    <ul>
+      <li><strong>Canvas Size:</strong> Pilih <strong>Custom</strong> → Lebar <strong><code>1600</code> px</strong> × Tinggi <strong><code>950</code> px</strong> (rasio 16:9 widescreen, seluruh KPI &amp; grafik muat <strong>1 layar penuh tanpa scrolling</strong>).</li>
+      <li><strong>Background Color:</strong> Abu-abu sangat muda (<code>#F1F5F9</code>) supaya kartu putih grafik terlihat menonjol dan bersih.</li>
+      <li><strong>Tema Warna Semantik (Sesuai Materi W11):</strong>
+        <span class="pill pill-green">Hijau #16A34A = Tercapai / Low Risk</span>
+        <span class="pill pill-amber">Kuning/Amber #F59E0B = Medium Risk</span>
+        <span class="pill pill-red">Merah #DC2626 = Tidak Tercapai / High Risk / Naik Batal</span>
+        <span class="pill pill-blue">Biru #1E3A8A / #2563EB = Netral / Brand</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- BAGIAN 3: CALCULATED FIELDS -->
+  <section class="card">
+    <h2>3. Rumus <em>Calculated Fields</em> (Copy-Paste Langsung)</h2>
+    <p>Klik <strong><code>+ Add a field</code></strong> / <strong><code>+ Add column</code></strong> di bagian bawah panel <strong>Data</strong> kanan. Buat <strong>7 field</strong> ini satu per satu:</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:200px;">Nama Field</th>
+          <th style="width:110px;">Tipe Data</th>
+          <th>Formula Looker Studio</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Cancellation Rate</strong></td>
+          <td>Percent (%)</td>
+          <td><code>SUM(is_canceled) / COUNT(booking_key)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Realized Revenue</strong></td>
+          <td>Currency (EUR)</td>
+          <td><code>SUM(CASE WHEN is_canceled = 0 THEN estimated_revenue ELSE 0 END)</code></td>
+        </tr>
+        <tr>
+          <td><strong>Revenue Lost %</strong></td>
+          <td>Percent (%)</td>
+          <td><code>SUM(revenue_lost) / SUM(estimated_revenue)</code></td>
+        </tr>
+        <tr>
+          <td><strong>ADR Non-Batal</strong></td>
+          <td>Currency (EUR)</td>
+          <td><code>SUM(CASE WHEN is_canceled = 0 THEN adr * total_nights ELSE 0 END) / SUM(CASE WHEN is_canceled = 0 THEN total_nights ELSE 0 END)</code></td>
+        </tr>
+        <tr>
+          <td><strong>ALOS Non-Batal</strong></td>
+          <td>Number (2 desimal)</td>
+          <td><code>SUM(CASE WHEN is_canceled = 0 THEN total_nights ELSE 0 END) / SUM(CASE WHEN is_canceled = 0 THEN 1 ELSE 0 END)</code></td>
+        </tr>
+        <tr>
+          <td><strong>High Risk Bookings</strong></td>
+          <td>Number</td>
+          <td><code>SUM(CASE WHEN cancel_risk_band = "High" THEN 1 ELSE 0 END)</code></td>
+        </tr>
+        <tr>
+          <td><strong>High Risk %</strong></td>
+          <td>Percent (%)</td>
+          <td><code>SUM(CASE WHEN cancel_risk_band = "High" THEN 1 ELSE 0 END) / COUNT(booking_key)</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout callout-warn">
+      <strong>Penting:</strong> Untuk <code>Cancellation Rate</code>, <code>Revenue Lost %</code>, dan <code>High Risk %</code>, setelah klik <em>Save</em>, klik ikon tipe data (mis. <code>123</code>) di samping nama field → ubah menjadi <strong>Percent</strong> agar tampil sebagai <code>37,26%</code> (bukan <code>0,3726</code>).
+    </div>
+  </section>
+
+  <!-- BAGIAN 4: KONFIGURASI SETIAP ELEMEN -->
+  <section class="card">
+    <h2>4. Rincian Konfigurasi Setiap Elemen (Grid 4 Baris + Footer)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Posisi</th>
+          <th>Tipe Visual Looker Studio</th>
+          <th>Konfigurasi Data (Setup)</th>
+          <th>Style &amp; Label Penting</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Baris 1 (Atas)</strong></td>
+          <td><strong>Text Box</strong> (Judul) + <strong>4 Drop-down List</strong> (<em>Add a control</em>)</td>
+          <td>Control columns:<br>1. <code>arrival_year</code><br>2. <code>hotel_type</code><br>3. <code>market_segment</code><br>4. <code>deposit_type</code></td>
+          <td>Header biru tua <code>#1E3A8A</code>, teks putih. Judul: <em>Executive Dashboard: Hotel Booking Cancellation &amp; Revenue Protection</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 1</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>Cancellation Rate</code><br>Comparison value: <code>0.30</code> (Target ≤ 30%)</td>
+          <td>Border atas <strong>Merah</strong>. Tulis teks kecil: <em>Target ≤30% | 2017: 38,83% (TIDAK TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 2</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>ADR Non-Batal</code><br>Comparison value: <code>103.28</code> (+3% vs 2016)</td>
+          <td>Border atas <strong>Hijau</strong>. Tulis teks kecil: <em>Target ≥103,28 | 2017: 113,14 (TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 3</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>Realized Revenue</code></td>
+          <td>Aktifkan <em>Compact numbers</em> (<code>€25.99M</code>). Border atas <strong>Hijau</strong>. Label: <em>2017: +23,2% YoY (TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 4</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>Revenue Lost %</code><br>Comparison value: <code>0.25</code> (Target ≤ 25%)</td>
+          <td>Border atas <strong>Merah</strong>. Label: <em>Target ≤25% | 2017: 42,41% (TIDAK TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 5</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>ALOS Non-Batal</code></td>
+          <td>Border atas <strong>Hijau</strong>. Label: <em>Target ≥3,34 mlm | 2017: 3,50 (TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 2 — KPI 6</strong></td>
+          <td><strong>Scorecard</strong></td>
+          <td>Metric: <code>SUM(room_nights_sold)</code></td>
+          <td>Aktifkan <em>Compact numbers</em> (<code>254.3K</code>). Border atas <strong>Hijau</strong>. Label: <em>2017: +9,2% YoY (TERCAPAI)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 3 (Kiri 55%)</strong></td>
+          <td><strong>Combo Chart</strong><br><em>(Tren Bulanan)</em></td>
+          <td>Dimension: <code>arrival_date</code> → ubah granularity ke <strong>Year Month</strong><br>Metric 1 (Bars, sumbu kiri): <code>Realized Revenue</code><br>Metric 2 (Line, sumbu kanan): <code>Cancellation Rate</code><br>Sort: <code>arrival_date</code> Ascending</td>
+          <td>Bar warna biru <code>#2563EB</code>, garis warna merah <code>#DC2626</code>. Judul: <em>Tren Bulanan Realized Revenue vs Cancellation Rate</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 3 (Kanan 45%)</strong></td>
+          <td><strong>Horizontal Bar Chart</strong><br><em>(Segmen Pasar)</em></td>
+          <td>Dimension: <code>market_segment</code><br>Metric: <code>Cancellation Rate</code><br>Sort: <code>Cancellation Rate</code> Descending<br><em>(Opsional: tambahkan Reference Line = 0.30 / 30%)</em></td>
+          <td>Judul: <em>Cancellation Rate per Market Segment (vs Target 30%)</em>. Beri garis referensi merah putus-putus di 30%.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 4 (Kiri 33%)</strong></td>
+          <td><strong>Bar Chart</strong><br><em>(Deposit &amp; Faktor Eksternal)</em></td>
+          <td>Dimension: <code>deposit_type</code><br>Breakdown (opsional): <code>is_rainy</code> atau buat tabel ringkas <code>deposit_type</code> × <code>is_rainy</code><br>Metric: <code>Cancellation Rate</code></td>
+          <td>Judul: <em>Cancellation Rate per Deposit Type</em> (menonjolkan anomali <code>Non Refund</code> ≈ 99,36%).</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 4 (Tengah 30%)</strong></td>
+          <td><strong>Donut Chart</strong><br><em>(Prediksi Risiko ML)</em></td>
+          <td>Dimension: <code>cancel_risk_band</code><br>Metric: <code>COUNT(booking_key)</code><br>Sort: Custom atau value</td>
+          <td>Atur warna manual:<br>• <code>Low</code> → <strong>Hijau #16A34A</strong><br>• <code>Medium</code> → <strong>Kuning #F59E0B</strong><br>• <code>High</code> → <strong>Merah #DC2626</strong><br>Judul: <em>Distribusi Risiko Batal (ML — Leading)</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Baris 4 (Kanan 37%)</strong></td>
+          <td><strong>Text Box</strong><br><em>(Rekomendasi + PIC)</em></td>
+          <td>Tidak memakai data field (statis, ringkas &amp; jelas).</td>
+          <td>Isi 4 poin aksi + <strong>Action Owner (PIC)</strong> sesuai materi W12: <em>Revenue Manager, Tim Reservasi, Marketing</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Footer (Bawah)</strong></td>
+          <td><strong>Text Box</strong> kecil</td>
+          <td>Catatan model &amp; metrik proksi (Wajib sesuai W12 hal. 37).</td>
+          <td><code>Model: XGBoost At-Booking | Test 2017: ROC-AUC 0,8669 · Recall 66,97% · Precision 75,37% · F1 0,7093 | Catatan: Revenue &amp; Room-Nights adalah metrik proksi (tanpa kapasitas/biaya).</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- BAGIAN 5: MOCKUP OUTPUT AKHIR -->
+  <section class="card">
+    <h2>5. Gambaran Output Akhir (Target Tampilan 1 Halaman)</h2>
+    <p>Jika semua konfigurasi di atas sesuai, tampilan akhir dashboard di Looker Studio (kondisi <strong>tanpa filter / All Data</strong>) akan terlihat seperti pratinjau berikut:</p>
+
+    <div class="mockup">
+      <!-- Baris 1 -->
+      <div class="mk-header">
+        <div>
+          <div class="mk-title">Executive Dashboard: Hotel Booking Cancellation &amp; Revenue Protection</div>
+          <div class="mk-sub">Periode Jul 2015 – Agu 2017 · Evaluasi YoY: Jan–Agu 2016 vs Jan–Agu 2017 · Sumber: DW (118.563 reservasi valid)</div>
+        </div>
+        <div class="mk-filters">
+          <span class="mk-filter">Year: All ▾</span>
+          <span class="mk-filter">Hotel: All ▾</span>
+          <span class="mk-filter">Segment: All ▾</span>
+          <span class="mk-filter">Deposit: All ▾</span>
+        </div>
+      </div>
+
+      <!-- Baris 2: 6 KPI -->
+      <div class="mk-kpis">
+        <div class="mk-kpi bad">
+          <div class="lbl">Cancellation Rate</div>
+          <div class="val">37,26%</div>
+          <div class="cmp">2017: 38,83% | Target ≤30%<br><strong>TIDAK TERCAPAI</strong></div>
+        </div>
+        <div class="mk-kpi good">
+          <div class="lbl">ADR (Non-Batal)</div>
+          <div class="val">€102,20</div>
+          <div class="cmp">2017: €113,14 (+12,8%)<br><strong>TERCAPAI</strong></div>
+        </div>
+        <div class="mk-kpi good">
+          <div class="lbl">Realized Revenue*</div>
+          <div class="val">€25,99M</div>
+          <div class="cmp">2017: €9,81M (+23,2% YoY)<br><strong>TERCAPAI</strong></div>
+        </div>
+        <div class="mk-kpi bad">
+          <div class="lbl">Revenue Lost %</div>
+          <div class="val">39,15%</div>
+          <div class="cmp">2017: 42,41% | Target ≤25%<br><strong>TIDAK TERCAPAI</strong></div>
+        </div>
+        <div class="mk-kpi good">
+          <div class="lbl">ALOS (Non-Batal)</div>
+          <div class="val">3,42 mlm</div>
+          <div class="cmp">2017: 3,50 | Target ≥3,34<br><strong>TERCAPAI</strong></div>
+        </div>
+        <div class="mk-kpi good">
+          <div class="lbl">Room-Nights Sold*</div>
+          <div class="val">254,3K</div>
+          <div class="cmp">2017: 86,7K (+9,2% YoY)<br><strong>TERCAPAI</strong></div>
+        </div>
+      </div>
+
+      <!-- Baris 3 -->
+      <div class="mk-row-2">
+        <div class="mk-box">
+          <h4><span>Tren Bulanan: Realized Revenue vs Cancellation Rate</span><span style="font-weight:400;font-size:0.68rem;">Combo Chart</span></h4>
+          <svg viewBox="0 0 420 120" width="100%" height="120" aria-label="Mockup combo chart">
+            <!-- Grid -->
+            <line x1="25" y1="100" x2="405" y2="100" stroke="#cbd5e1" stroke-width="1"/>
+            <line x1="25" y1="65" x2="405" y2="65" stroke="#f1f5f9" stroke-width="1"/>
+            <line x1="25" y1="30" x2="405" y2="30" stroke="#f1f5f9" stroke-width="1"/>
+            <!-- Bars (Revenue) -->
+            <rect x="35" y="70" width="18" height="30" fill="#93c5fd" rx="2"/>
+            <rect x="65" y="62" width="18" height="38" fill="#93c5fd" rx="2"/>
+            <rect x="95" y="55" width="18" height="45" fill="#93c5fd" rx="2"/>
+            <rect x="125" y="45" width="18" height="55" fill="#60a5fa" rx="2"/>
+            <rect x="155" y="38" width="18" height="62" fill="#3b82f6" rx="2"/>
+            <rect x="185" y="25" width="18" height="75" fill="#2563eb" rx="2"/>
+            <rect x="215" y="48" width="18" height="52" fill="#60a5fa" rx="2"/>
+            <rect x="245" y="65" width="18" height="35" fill="#93c5fd" rx="2"/>
+            <rect x="275" y="52" width="18" height="48" fill="#60a5fa" rx="2"/>
+            <rect x="305" y="40" width="18" height="60" fill="#3b82f6" rx="2"/>
+            <rect x="335" y="28" width="18" height="72" fill="#2563eb" rx="2"/>
+            <rect x="365" y="20" width="18" height="80" fill="#1d4ed8" rx="2"/>
+            <!-- Line (Cancel Rate) -->
+            <polyline fill="none" stroke="#dc2626" stroke-width="2.5"
+              points="44,58 74,48 104,52 134,42 164,45 194,49 224,43 254,50 284,54 314,32 344,31 374,42"/>
+            <circle cx="314" cy="32" r="3.5" fill="#dc2626"/>
+            <circle cx="344" cy="31" r="3.5" fill="#dc2626"/>
+            <text x="302" y="22" font-size="9" fill="#b91c1c" font-weight="700">Peak 43,9%</text>
+            <text x="35" y="114" font-size="8" fill="#64748b">2016 Q1</text>
+            <text x="155" y="114" font-size="8" fill="#64748b">2016 Q3</text>
+            <text x="275" y="114" font-size="8" fill="#64748b">2017 Q1</text>
+            <text x="352" y="114" font-size="8" fill="#64748b">2017 Q3</text>
+          </svg>
+        </div>
+
+        <div class="mk-box">
+          <h4><span>Cancellation Rate per Market Segment</span><span style="font-weight:400;font-size:0.68rem;">Target ≤30%</span></h4>
+          <div class="bar-row"><span class="bar-lbl">Groups</span><div class="bar-track"><div class="bar-fill" style="width:61.2%;background:#dc2626;"></div></div><strong>61,2%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Online TA</span><div class="bar-track"><div class="bar-fill" style="width:36.9%;background:#dc2626;"></div></div><strong>36,9%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Offline TA/TO</span><div class="bar-track"><div class="bar-fill" style="width:34.5%;background:#dc2626;"></div></div><strong>34,5%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Aviation</span><div class="bar-track"><div class="bar-fill" style="width:22.1%;background:#16a34a;"></div></div><strong>22,1%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Corporate</span><div class="bar-track"><div class="bar-fill" style="width:18.9%;background:#16a34a;"></div></div><strong>18,9%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Direct</span><div class="bar-track"><div class="bar-fill" style="width:15.5%;background:#16a34a;"></div></div><strong>15,5%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Complementary</span><div class="bar-track"><div class="bar-fill" style="width:12.2%;background:#16a34a;"></div></div><strong>12,2%</strong></div>
+        </div>
+      </div>
+
+      <!-- Baris 4 -->
+      <div class="mk-row-3">
+        <div class="mk-box">
+          <h4><span>Cancellation Rate per Deposit Type</span><span style="font-weight:400;font-size:0.68rem;">Bar Chart</span></h4>
+          <div class="bar-row"><span class="bar-lbl">Non Refund</span><div class="bar-track"><div class="bar-fill" style="width:99.4%;background:#b91c1c;"></div></div><strong>99,4%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">No Deposit</span><div class="bar-track"><div class="bar-fill" style="width:28.6%;background:#f59e0b;"></div></div><strong>28,6%</strong></div>
+          <div class="bar-row"><span class="bar-lbl">Refundable</span><div class="bar-track"><div class="bar-fill" style="width:22.2%;background:#16a34a;"></div></div><strong>22,2%</strong></div>
+          <p style="font-size:0.67rem;color:#64748b;margin:8px 0 0;">*Anomali historis PMS: 14.494 dari 14.587 booking Non Refund berakhir batal (100% di City Hotel 2017).</p>
+        </div>
+
+        <div class="mk-box">
+          <h4><span>Distribusi Risiko ML</span><span style="font-weight:400;font-size:0.68rem;">Leading KPI</span></h4>
+          <div class="donut-wrap">
+            <div class="donut"></div>
+            <div class="legend">
+              <div><span class="dot" style="background:#16a34a;"></span><strong>Low:</strong> 61.857 (52,2%) — 6,7% batal</div>
+              <div><span class="dot" style="background:#f59e0b;"></span><strong>Medium:</strong> 17.425 (14,7%) — 36,7% batal</div>
+              <div><span class="dot" style="background:#dc2626;"></span><strong>High:</strong> 39.281 (33,1%) — 85,7% batal</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mk-box">
+          <h4><span>Rekomendasi Aksi Eksekutif &amp; PIC</span><span style="font-weight:400;font-size:0.68rem;">Actionable</span></h4>
+          <ol style="margin:0;padding-left:16px;font-size:0.71rem;line-height:1.45;">
+            <li><strong>Audit Deposit Non Refund &amp; Groups</strong> (<em>Revenue Mgr &amp; Finance</em>): wajibkan DP terverifikasi saat booking.</li>
+            <li><strong>Follow-up High Risk (39.281 booking)</strong> (<em>Tim Reservasi</em>): konfirmasi otomatis H-14 &amp; H-7 + opsi reschedule.</li>
+            <li><strong>Controlled Overbooking</strong> (<em>Revenue Mgr</em>): terapkan pada puncak Q2–Q3 di City Hotel berbasis skor ML.</li>
+            <li><strong>Dorong Kanal Direct (15,6% batal)</strong> (<em>Marketing</em>): beri benefit langsung dibanding Online TA (41,0%).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="mk-footer">
+        <span><strong>Model:</strong> XGBoost At-Booking (Test 2017: ROC-AUC 0,8669 · Recall 66,97% · Precision 75,37% · F1 0,7093)</span>
+        <span>*Realized Revenue &amp; Room-Nights adalah metrik proksi (tanpa kapasitas kamar &amp; biaya).</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN 6: CHECKLIST QA & SHARING -->
+  <section class="card">
+    <h2>6. Checklist Verifikasi Angka &amp; Sharing (Wajib Sebelum Submit)</h2>
+    <ul class="check">
+      <li>Angka <strong>All Data (tanpa filter)</strong> cocok: Cancellation Rate = <strong>37,26%</strong>, ADR Non-Batal = <strong>€102,20</strong>, Realized Revenue = <strong>€25.986.976,03</strong>, Revenue Lost = <strong>€16.721.837,12 (39,15%)</strong>, ALOS = <strong>3,42</strong>, Room-Nights = <strong>254.282</strong>.</li>
+      <li>Saat filter <strong><code>arrival_year = 2017</code></strong> dipilih: Cancellation Rate = <strong>38,83%</strong>, ADR Non-Batal = <strong>€113,14</strong>, Realized Revenue = <strong>€9.808.729,64</strong>, Revenue Lost % = <strong>42,41%</strong>.</li>
+      <li>Seluruh elemen muat dalam <strong>1 halaman utuh tanpa scrolling</strong>.</li>
+      <li>Warna semantik sudah benar: kenaikan pembatalan &amp; revenue lost berwarna <strong>Merah</strong> (bukan Hijau).</li>
+      <li>Klik <strong>Share → Manage access → Anyone with the link can view</strong>.</li>
+      <li><strong>Tes buka link di browser mode Incognito</strong> untuk memastikan dosen bisa mengakses tanpa login/izin tambahan.</li>
+      <li>Screenshot 1 halaman penuh dalam resolusi tajam untuk <strong>Bab 7 Laporan PDF</strong> + cantumkan URL publik dashboard.</li>
+    </ul>
+  </section>
+
+</div>
+</body>
+</html>
