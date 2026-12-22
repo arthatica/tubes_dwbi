@@ -1,16 +1,23 @@
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
 import joblib
+import numpy as np
 import pandas as pd
 import streamlit as st
+import xgboost as xgb
 
 MINING_DIR = Path(__file__).resolve().parent
+if str(MINING_DIR) not in sys.path:
+    sys.path.insert(0, str(MINING_DIR))
+
 DOCS_DIR = MINING_DIR.parent / "docs"
 MODEL_PATH = MINING_DIR / "model_xgb_at_booking.joblib"
 META_PATH = MINING_DIR / "model_metadata.json"
 RESULTS_PATH = DOCS_DIR / "ml_results.json"
+OPT_RESULTS_PATH = DOCS_DIR / "ml_optimization_results.json"
 
 MONTH_NAMES = {
     1: "Januari",
@@ -41,6 +48,15 @@ SCENARIO_LABELS = {
     "h1_post_booking_comparison": "Pembanding H-1 (Pasca-Booking)",
 }
 
+OPT_STAGE_LABELS = {
+    "0_baseline_xgb_spw": "0. Baseline XGBoost (40 fitur, spw, t=0.50)",
+    "1_feature_engineering_xgb_spw": "1. + Domain Feature Engineering (49 fitur)",
+    "2a_tuned_xgb_natural_prior": "2A. + TimeSeriesSplit Tuning XGBoost (spw=1, t=0.50)",
+    "2b_tuned_lgbm_natural_prior": "2B. + TimeSeriesSplit Tuning LightGBM (spw=1, t=0.50)",
+    "2c_soft_voting_xgb_lgbm": "2C. Soft-Voting Ensemble (XGB + LGBM, t=0.50)",
+    "4a_tuned_xgb_threshold_f1": "3. Final: Tuned XGBoost + Val Threshold (t*=0.20)",
+}
+
 st.set_page_config(
     page_title="Prediksi pembatalan hotel — DWBI",
     page_icon=":material/hotel:",
@@ -57,7 +73,12 @@ def load_artifacts():
         if RESULTS_PATH.exists()
         else None
     )
-    return model, meta, results
+    opt_results = (
+        json.loads(OPT_RESULTS_PATH.read_text(encoding="utf-8"))
+        if OPT_RESULTS_PATH.exists()
+        else None
+    )
+    return model, meta, results, opt_results
 
 
 def risk_info(prob: float) -> tuple[str, str, str, str, str]:
@@ -85,6 +106,32 @@ def risk_info(prob: float) -> tuple[str, str, str, str, str]:
         "Prioritas tinggi: lakukan konfirmasi proaktif H-14 & H-7, verifikasi pembayaran/deposit, dan masukkan ke daftar pertimbangan controlled overbooking.",
         "Revenue Manager & Tim Reservasi",
     )
+
+
+def explain_single_prediction(pipe: Any, input_df: pd.DataFrame, top_k: int = 5) -> list[dict[str, Any]]:
+    """Compute exact local TreeSHAP contributions for one reservation via XGBoost pred_contribs."""
+    if not hasattr(pipe, "named_steps") or "clf" not in pipe.named_steps:
+        return []
+    X_feat = pipe.named_steps["feat"].transform(input_df) if "feat" in pipe.named_steps else input_df
+    prep = pipe.named_steps["prep"]
+    clf = pipe.named_steps["clf"]
+    X_mat = prep.transform(X_feat)
+    feat_names = list(prep.get_feature_names_out())
+
+    dmat = xgb.DMatrix(X_mat, feature_names=feat_names)
+    contribs = clf.get_booster().predict(dmat, pred_contribs=True)[0, :-1]
+    order = np.argsort(np.abs(contribs))[::-1][:top_k]
+
+    items = []
+    for idx in order:
+        val = float(contribs[idx])
+        clean_name = feat_names[idx].replace("num__", "").replace("cat__", "")
+        items.append({
+            "Faktor": clean_name,
+            "Dampak (SHAP log-odds)": round(val, 3),
+            "Arah": "Menaikkan risiko" if val > 0 else "Menurunkan risiko",
+        })
+    return items
 
 
 def default_inputs(cats: dict[str, list[str]], med: dict[str, float]) -> dict[str, Any]:
@@ -203,19 +250,20 @@ def apply_preset(values: dict[str, Any]) -> None:
 
 if not MODEL_PATH.exists() or not META_PATH.exists():
     st.error(
-        "Jalankan `python mining/export_model.py` terlebih dahulu untuk membuat file model.",
+        "Jalankan `python mining/optimize_model.py` terlebih dahulu untuk membuat file model.",
         title="Model belum tersedia",
         icon=":material/error:",
     )
     st.stop()
 
-model, meta, ml_results = load_artifacts()
+model, meta, ml_results, opt_results = load_artifacts()
 cats = meta["categories"]
 med = meta["external_medians"]
 metrics = meta["metrics_test_2017"]
+base_metrics = meta.get("baseline_metrics_test_2017")
+opt_threshold = float(meta.get("optimal_threshold_f1", 0.50))
 presets = preset_scenarios(cats, med)
 
-# Initialize session state once
 if "inp_hotel" not in st.session_state:
     apply_preset(default_inputs(cats, med))
 
@@ -223,12 +271,13 @@ if "inp_hotel" not in st.session_state:
 st.title("Prediksi risiko pembatalan reservasi hotel", icon=":material/hotel:")
 st.caption(
     f"Model aktif: **{meta['model_name']}** · ROC-AUC Test 2017: **`{metrics['roc_auc']:.4f}`** · "
-    f"Dilatih pada `{meta['train_rows']:,}` reservasi (Jul 2015–Des 2016) dan diuji pada `{meta['test_rows']:,}` reservasi (Jan–Agu 2017)."
+    f"F1-Score: **`{metrics['f1_score']:.4f}`** (t* = `{opt_threshold:.2f}`) · "
+    f"Train: `{meta['train_rows']:,}` baris · Test: `{meta['test_rows']:,}` baris."
 )
 
 tab_pred, tab_eval = st.tabs([
     ":material/analytics: Simulasi prediksi reservasi",
-    ":material/leaderboard: Evaluasi model & faktor penting",
+    ":material/leaderboard: Evaluasi model & optimasi",
 ])
 
 with tab_pred:
@@ -237,7 +286,6 @@ with tab_pred:
         "Grup bertanda *Opsional* sudah terisi nilai standar Data Warehouse sehingga tetap akurat meski tidak diubah."
     )
 
-    # Quick scenario presets
     with st.container(horizontal=True, vertical_alignment="center"):
         st.caption("Coba contoh cepat:")
         for preset_name, preset_vals in presets.items():
@@ -254,7 +302,6 @@ with tab_pred:
 
     with col_form:
         with st.form("prediction_form", border=False):
-            # Group 1: Main booking details (expanded by default)
             with st.expander(
                 "1. Informasi utama reservasi",
                 expanded=True,
@@ -309,7 +356,6 @@ with tab_pred:
                     help="Jenis paket makanan yang termasuk dalam reservasi.",
                 )
 
-            # Group 2: Schedule, guests & rate (expanded by default)
             with st.expander(
                 "2. Jadwal menginap, jumlah tamu & tarif",
                 expanded=True,
@@ -367,28 +413,12 @@ with tab_pred:
                         help="Jumlah malam Senin–Kamis.",
                     )
                 with n3:
-                    adults = st.number_input(
-                        "Dewasa",
-                        min_value=0,
-                        max_value=20,
-                        key="inp_adults",
-                    )
+                    adults = st.number_input("Dewasa", min_value=0, max_value=20, key="inp_adults")
                 with n4:
-                    children = st.number_input(
-                        "Anak",
-                        min_value=0,
-                        max_value=10,
-                        key="inp_children",
-                    )
+                    children = st.number_input("Anak", min_value=0, max_value=10, key="inp_children")
                 with n5:
-                    babies = st.number_input(
-                        "Bayi",
-                        min_value=0,
-                        max_value=10,
-                        key="inp_babies",
-                    )
+                    babies = st.number_input("Bayi", min_value=0, max_value=10, key="inp_babies")
 
-            # Group 3: Guest history & special requests (collapsed by default)
             with st.expander(
                 "3. Riwayat tamu & permintaan khusus (Opsional)",
                 expanded=False,
@@ -446,7 +476,6 @@ with tab_pred:
                         help="Centang jika reservasi dibayar/dipesan oleh perusahaan.",
                     )
 
-            # Group 4: Origin country & EUR exchange rate (collapsed by default)
             with st.expander(
                 "4. Negara asal & nilai tukar EUR (Opsional — Default median DW)",
                 expanded=False,
@@ -497,7 +526,6 @@ with tab_pred:
                         help="Centang jika mata uang negara asal tercatat di API kurs ECB.",
                     )
 
-            # Group 5: Weather & public holidays (collapsed by default)
             with st.expander(
                 "5. Cuaca & hari libur nasional (Opsional — Default median DW)",
                 expanded=False,
@@ -530,20 +558,14 @@ with tab_pred:
                 st.caption("Detail parameter cuaca harian (Open-Meteo ERA5)")
                 w1, w2, w3 = st.columns(3)
                 with w1:
-                    temp_max = st.number_input(
-                        "Suhu maks (°C)",
-                        key="inp_temp_max",
-                    )
+                    temp_max = st.number_input("Suhu maks (°C)", key="inp_temp_max")
                     sunshine_duration = st.number_input(
                         "Durasi sinar matahari (detik)",
                         min_value=0.0,
                         key="inp_sunshine_duration",
                     )
                 with w2:
-                    temp_min = st.number_input(
-                        "Suhu min (°C)",
-                        key="inp_temp_min",
-                    )
+                    temp_min = st.number_input("Suhu min (°C)", key="inp_temp_min")
                     wind_speed_max = st.number_input(
                         "Kecepatan angin maks (km/j)",
                         min_value=0.0,
@@ -563,7 +585,6 @@ with tab_pred:
                 width="stretch",
             )
 
-    # Resolve segmented_control fallback (in case user clicks active pill to clear it)
     hotel_val = hotel or cats["hotel"][0]
     deposit_val = deposit_type or cats["deposit_type"][0]
     total_nights = int(stays_in_weekend_nights + stays_in_week_nights)
@@ -617,11 +638,13 @@ with tab_pred:
             }
             input_df = pd.DataFrame([row])
             prob = float(model.predict_proba(input_df)[0, 1])
+            shap_local = explain_single_prediction(model, input_df, top_k=5)
             st.session_state["last_prediction"] = {
                 "error": False,
                 "prob": prob,
                 "est_rev": float(adr * total_nights),
                 "exp_loss": float(adr * total_nights * prob),
+                "shap_local": shap_local,
                 "summary": {
                     "Hotel": hotel_val,
                     "Deposit": deposit_val,
@@ -696,7 +719,18 @@ with tab_pred:
                 else:
                     st.error(body, title="Rekomendasi tindakan", icon=":material/priority_high:")
 
-                with st.expander("Ringkasan parameter aktif (40 fitur)", icon=":material/list_alt:"):
+                if pred.get("shap_local"):
+                    with st.expander(
+                        "Alasan utama prediksi ini (Exact TreeSHAP)",
+                        expanded=True,
+                        icon=":material/psychology:",
+                    ):
+                        st.table(
+                            pd.DataFrame(pred["shap_local"]),
+                            alt="5 faktor teratas yang mendorong atau menurunkan probabilitas pembatalan untuk reservasi ini berdasarkan TreeSHAP",
+                        )
+
+                with st.expander("Ringkasan parameter aktif (40 input + 9 fitur turunan)", icon=":material/list_alt:"):
                     summary_df = pd.DataFrame(
                         list(pred["summary"].items()),
                         columns=["Parameter kunci", "Nilai"],
@@ -712,57 +746,108 @@ with tab_pred:
                 )
 
 with tab_eval:
-    st.subheader("Performa model utama (Test Set 2017)", icon=":material/verified:")
+    st.subheader("Performa model teroptimasi vs baseline (Test Set 2017)", icon=":material/verified:")
     with st.grid(5):
-        st.metric("ROC-AUC", f"{metrics['roc_auc']:.4f}", border=True, height="stretch")
-        st.metric("Recall", f"{metrics['recall'] * 100:.2f}%", border=True, height="stretch")
-        st.metric("Precision", f"{metrics['precision'] * 100:.2f}%", border=True, height="stretch")
-        st.metric("F1-Score", f"{metrics['f1_score']:.4f}", border=True, height="stretch")
-        st.metric("Accuracy", f"{metrics['accuracy'] * 100:.2f}%", border=True, height="stretch")
+        if base_metrics:
+            st.metric(
+                "ROC-AUC",
+                f"{metrics['roc_auc']:.4f}",
+                f"{metrics['roc_auc'] - base_metrics['roc_auc']:+.4f} vs baseline",
+                border=True,
+                height="stretch",
+            )
+            st.metric(
+                "F1-Score (t*=0.20)",
+                f"{metrics['f1_score']:.4f}",
+                f"{metrics['f1_score'] - base_metrics['f1_score']:+.4f} vs baseline",
+                border=True,
+                height="stretch",
+            )
+            st.metric(
+                "Recall",
+                f"{metrics['recall'] * 100:.2f}%",
+                f"{(metrics['recall'] - base_metrics['recall']) * 100:+.2f}%",
+                border=True,
+                height="stretch",
+            )
+            st.metric(
+                "Precision",
+                f"{metrics['precision'] * 100:.2f}%",
+                f"{(metrics['precision'] - base_metrics['precision']) * 100:+.2f}%",
+                border=True,
+                height="stretch",
+            )
+            st.metric(
+                "Log-Loss",
+                f"{metrics['log_loss']:.4f}",
+                f"{metrics['log_loss'] - base_metrics['log_loss']:+.4f}",
+                delta_color="inverse",
+                border=True,
+                height="stretch",
+            )
+        else:
+            st.metric("ROC-AUC", f"{metrics['roc_auc']:.4f}", border=True, height="stretch")
+            st.metric("Recall", f"{metrics['recall'] * 100:.2f}%", border=True, height="stretch")
+            st.metric("Precision", f"{metrics['precision'] * 100:.2f}%", border=True, height="stretch")
+            st.metric("F1-Score", f"{metrics['f1_score']:.4f}", border=True, height="stretch")
+            st.metric("Accuracy", f"{metrics['accuracy'] * 100:.2f}%", border=True, height="stretch")
 
-    if ml_results:
-        st.subheader("Perbandingan model & ablation study", icon=":material/compare_arrows:")
-        rows = []
-        for suite_name, items in ml_results["experiments"].items():
-            for it in items:
-                rows.append({
-                    "Skenario": SCENARIO_LABELS.get(suite_name, suite_name),
-                    "Model": it["model"],
+    if opt_results:
+        st.subheader("Progres optimasi bertahap (Before vs After)", icon=":material/trending_up:")
+        opt_rows = []
+        for key, label in OPT_STAGE_LABELS.items():
+            it = opt_results["experiments"].get(key)
+            if it:
+                opt_rows.append({
+                    "Tahap eksperimen": label,
                     "ROC-AUC": it["roc_auc"],
+                    "PR-AUC": it["pr_auc"],
+                    "F1-Score": it["f1_score"],
                     "Recall": it["recall"],
                     "Precision": it["precision"],
-                    "F1-Score": it["f1_score"],
-                    "Accuracy": it["accuracy"],
+                    "Brier": it["brier_score"],
+                    "Log-Loss": it["log_loss"],
+                    "FN (Batal lolos)": it["confusion_matrix"]["fn"],
                 })
         st.dataframe(
-            pd.DataFrame(rows),
+            pd.DataFrame(opt_rows),
             width="stretch",
             hide_index=True,
-            alt="Tabel perbandingan ROC-AUC, Recall, Precision, F1-Score, dan Accuracy antar model serta ablation study",
+            alt="Perbandingan metrik sebelum dan sesudah optimasi model pada Test Set 2017",
         )
 
-        eval_c1, eval_c2 = st.columns([1.3, 1.0], gap="large")
-        with eval_c1:
-            st.subheader("Top 15 faktor paling berpengaruh", icon=":material/bar_chart:")
-            fi = pd.DataFrame(ml_results["top_15_feature_importance"]).sort_values(
-                "importance", ascending=True
-            )
+    eval_c1, eval_c2 = st.columns([1.3, 1.0], gap="large")
+    with eval_c1:
+        shap_list = meta.get("shap_top_15")
+        if shap_list:
+            st.subheader("Top 15 faktor paling berpengaruh (Exact TreeSHAP)", icon=":material/bar_chart:")
+            fi = pd.DataFrame(shap_list)
+            fi["feature_clean"] = fi["feature"].str.replace("num__", "", regex=False).str.replace("cat__", "", regex=False)
             st.bar_chart(
-                fi,
-                x="feature",
-                y="importance",
+                fi.sort_values("mean_abs_shap", ascending=True),
+                x="feature_clean",
+                y="mean_abs_shap",
                 horizontal=True,
-                alt="15 fitur paling berpengaruh pada model XGBoost At-Booking Full, dipimpin oleh deposit_type Non Refund",
+                alt="15 fitur paling berpengaruh berdasarkan rata-rata nilai absolut TreeSHAP pada Test Set 2017",
+            )
+            st.dataframe(
+                fi[["feature_clean", "mean_abs_shap", "share_pct", "direction"]].rename(
+                    columns={
+                        "feature_clean": "Fitur",
+                        "mean_abs_shap": "Mean |SHAP|",
+                        "share_pct": "Kontribusi (%)",
+                        "direction": "Arah pengaruh",
+                    }
+                ),
+                width="stretch",
+                hide_index=True,
+                alt="Tabel kontribusi dan arah pengaruh 15 fitur teratas menurut Exact TreeSHAP",
             )
 
-        with eval_c2:
-            xgb_full = next(
-                x
-                for x in ml_results["experiments"]["at_booking_with_external"]
-                if x["model"] == "XGBoost"
-            )
-            cm = xgb_full["confusion_matrix"]
-            st.subheader("Confusion matrix (n = 40.509)", icon=":material/grid_on:")
+    with eval_c2:
+        cm = metrics.get("confusion_matrix")
+        if cm:
+            st.subheader(f"Confusion matrix model final (t* = {opt_threshold:.2f})", icon=":material/grid_on:")
             cm_df = pd.DataFrame(
                 [[cm["tn"], cm["fp"]], [cm["fn"], cm["tp"]]],
                 index=["Aktual: Tidak batal (0)", "Aktual: Batal (1)"],
@@ -770,16 +855,38 @@ with tab_eval:
             )
             st.table(
                 cm_df,
-                alt="Confusion matrix XGBoost At-Booking Full pada 40.509 reservasi uji tahun 2017",
+                alt="Confusion matrix model XGBoost teroptimasi pada 40.509 reservasi uji tahun 2017",
+            )
+            fn_delta = (
+                f" (turun **{base_metrics['confusion_matrix']['fn'] - cm['fn']:,}** kasus dibanding baseline `{base_metrics['confusion_matrix']['fn']:,}`)"
+                if base_metrics
+                else ""
             )
             st.info(
-                f"**FN = {cm['fn']:,}** (reservasi batal namun diprediksi aman) lebih merugikan dibanding "
-                f"**FP = {cm['fp']:,}** (diprediksi batal namun ternyata hadir), karena FN menyebabkan kehilangan pendapatan kamar tanpa mitigasi.",
-                title="Interpretasi bisnis",
+                f"Dengan threshold optimal `t* = {opt_threshold:.2f}` (dipilih pada validasi Q4-2016), jumlah reservasi batal yang lolos (`FN`) "
+                f"berhasil ditekan menjadi **`{cm['fn']:,}`**{fn_delta}. Trade-off yang transparan: `FP = {cm['fp']:,}`, "
+                "namun biaya konfirmasi proaktif jauh lebih kecil dibanding kehilangan pendapatan kamar.",
+                title="Interpretasi bisnis & trade-off",
                 icon=":material/lightbulb:",
             )
-    else:
-        st.warning(
-            "File `docs/ml_results.json` tidak ditemukan sehingga tabel evaluasi lengkap tidak dapat ditampilkan.",
-            icon=":material/warning:",
-        )
+
+    if ml_results:
+        with st.expander("Lihat tabel ablation study awal (Internal HBD vs Eksternal DW vs H-1)", icon=":material/compare_arrows:"):
+            rows = []
+            for suite_name, items in ml_results["experiments"].items():
+                for it in items:
+                    rows.append({
+                        "Skenario": SCENARIO_LABELS.get(suite_name, suite_name),
+                        "Model": it["model"],
+                        "ROC-AUC": it["roc_auc"],
+                        "Recall": it["recall"],
+                        "Precision": it["precision"],
+                        "F1-Score": it["f1_score"],
+                        "Accuracy": it["accuracy"],
+                    })
+            st.dataframe(
+                pd.DataFrame(rows),
+                width="stretch",
+                hide_index=True,
+                alt="Tabel ablation study awal membandingkan fitur internal, eksternal DW, dan skenario H-1",
+            )

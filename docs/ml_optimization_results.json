@@ -1,0 +1,356 @@
+{
+  "splits": {
+    "total_valid_rows": 118563,
+    "train_all_rows": 78054,
+    "train_core_rows": 63694,
+    "val_q4_2016_rows": 14360,
+    "test_2017_rows": 40509,
+    "train_cancel_rate": 0.3644,
+    "val_cancel_rate": 0.3859,
+    "test_cancel_rate": 0.3883
+  },
+  "experiments": {
+    "0_baseline_xgb_spw": {
+      "threshold": 0.5,
+      "roc_auc": 0.8657,
+      "pr_auc": 0.8222,
+      "recall": 0.6628,
+      "precision": 0.7589,
+      "f1_score": 0.7076,
+      "f1_5_score": 0.6897,
+      "accuracy": 0.7873,
+      "brier_score": 0.1478,
+      "log_loss": 0.4437,
+      "ece_10bins": 0.0554,
+      "mean_pred_prob": 0.3812,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 21467,
+        "fp": 3312,
+        "fn": 5304,
+        "tp": 10426
+      }
+    },
+    "1_feature_engineering_xgb_spw": {
+      "threshold": 0.5,
+      "roc_auc": 0.8689,
+      "pr_auc": 0.8253,
+      "recall": 0.675,
+      "precision": 0.7572,
+      "f1_score": 0.7137,
+      "f1_5_score": 0.6983,
+      "accuracy": 0.7898,
+      "brier_score": 0.1456,
+      "log_loss": 0.4368,
+      "ece_10bins": 0.0497,
+      "mean_pred_prob": 0.3862,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 21375,
+        "fp": 3404,
+        "fn": 5113,
+        "tp": 10617
+      }
+    },
+    "2a_tuned_xgb_natural_prior": {
+      "threshold": 0.5,
+      "roc_auc": 0.8713,
+      "pr_auc": 0.8251,
+      "recall": 0.6045,
+      "precision": 0.7888,
+      "f1_score": 0.6844,
+      "f1_5_score": 0.6513,
+      "accuracy": 0.7836,
+      "brier_score": 0.1474,
+      "log_loss": 0.4358,
+      "ece_10bins": 0.0602,
+      "mean_pred_prob": 0.3337,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 22234,
+        "fp": 2545,
+        "fn": 6222,
+        "tp": 9508
+      },
+      "cv_roc_auc": 0.8825,
+      "best_params": {
+        "subsample": 0.85,
+        "reg_lambda": 10.0,
+        "reg_alpha": 5.0,
+        "n_estimators": 300,
+        "min_child_weight": 5,
+        "max_depth": 4,
+        "learning_rate": 0.05,
+        "gamma": 0.1,
+        "colsample_bytree": 0.85
+      }
+    },
+    "2b_tuned_lgbm_natural_prior": {
+      "threshold": 0.5,
+      "roc_auc": 0.8696,
+      "pr_auc": 0.8244,
+      "recall": 0.6032,
+      "precision": 0.7917,
+      "f1_score": 0.6847,
+      "f1_5_score": 0.6509,
+      "accuracy": 0.7843,
+      "brier_score": 0.1496,
+      "log_loss": 0.4469,
+      "ece_10bins": 0.0733,
+      "mean_pred_prob": 0.3353,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 22283,
+        "fp": 2496,
+        "fn": 6242,
+        "tp": 9488
+      },
+      "cv_roc_auc": 0.8646,
+      "best_params": {
+        "subsample": 0.85,
+        "reg_lambda": 10.0,
+        "reg_alpha": 5.0,
+        "num_leaves": 31,
+        "n_estimators": 450,
+        "min_child_samples": 40,
+        "learning_rate": 0.03,
+        "colsample_bytree": 0.65
+      }
+    },
+    "2c_soft_voting_xgb_lgbm": {
+      "threshold": 0.5,
+      "roc_auc": 0.8717,
+      "pr_auc": 0.8259,
+      "recall": 0.6058,
+      "precision": 0.7909,
+      "f1_score": 0.6861,
+      "f1_5_score": 0.6528,
+      "accuracy": 0.7847,
+      "brier_score": 0.1477,
+      "log_loss": 0.4381,
+      "ece_10bins": 0.0663,
+      "mean_pred_prob": 0.3345,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 22259,
+        "fp": 2520,
+        "fn": 6200,
+        "tp": 9530
+      }
+    },
+    "3a_val_check_uncalibrated_core": {
+      "threshold": 0.5,
+      "roc_auc": 0.8663,
+      "pr_auc": 0.8208,
+      "recall": 0.5917,
+      "precision": 0.7934,
+      "f1_score": 0.6778,
+      "f1_5_score": 0.6419,
+      "accuracy": 0.7816,
+      "brier_score": 0.1505,
+      "log_loss": 0.4481,
+      "ece_10bins": 0.0685,
+      "mean_pred_prob": 0.3274,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 22355,
+        "fp": 2424,
+        "fn": 6423,
+        "tp": 9307
+      }
+    },
+    "3b_val_check_platt_calibrated": {
+      "threshold": 0.5,
+      "roc_auc": 0.8663,
+      "pr_auc": 0.8208,
+      "recall": 0.7564,
+      "precision": 0.7011,
+      "f1_score": 0.7277,
+      "f1_5_score": 0.7385,
+      "accuracy": 0.7802,
+      "brier_score": 0.1681,
+      "log_loss": 0.561,
+      "ece_10bins": 0.1264,
+      "mean_pred_prob": 0.5147,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 19707,
+        "fp": 5072,
+        "fn": 3832,
+        "tp": 11898
+      }
+    },
+    "3c_val_check_isotonic_calibrated": {
+      "threshold": 0.5,
+      "roc_auc": 0.865,
+      "pr_auc": 0.8024,
+      "recall": 0.8269,
+      "precision": 0.6512,
+      "f1_score": 0.7286,
+      "f1_5_score": 0.7635,
+      "accuracy": 0.7608,
+      "brier_score": 0.163,
+      "log_loss": 0.4763,
+      "ece_10bins": 0.1201,
+      "mean_pred_prob": 0.5084,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 17813,
+        "fp": 6966,
+        "fn": 2723,
+        "tp": 13007
+      }
+    },
+    "4a_tuned_xgb_threshold_f1": {
+      "threshold": 0.2,
+      "roc_auc": 0.8713,
+      "pr_auc": 0.8251,
+      "recall": 0.8216,
+      "precision": 0.6582,
+      "f1_score": 0.7309,
+      "f1_5_score": 0.7633,
+      "accuracy": 0.765,
+      "brier_score": 0.1474,
+      "log_loss": 0.4358,
+      "ece_10bins": 0.0602,
+      "mean_pred_prob": 0.3337,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 18068,
+        "fp": 6711,
+        "fn": 2807,
+        "tp": 12923
+      },
+      "val_selected_score": 0.7392
+    },
+    "4b_tuned_xgb_threshold_f1_5": {
+      "threshold": 0.2,
+      "roc_auc": 0.8713,
+      "pr_auc": 0.8251,
+      "recall": 0.8216,
+      "precision": 0.6582,
+      "f1_score": 0.7309,
+      "f1_5_score": 0.7633,
+      "accuracy": 0.765,
+      "brier_score": 0.1474,
+      "log_loss": 0.4358,
+      "ece_10bins": 0.0602,
+      "mean_pred_prob": 0.3337,
+      "actual_pos_rate": 0.3883,
+      "confusion_matrix": {
+        "tn": 18068,
+        "fp": 6711,
+        "fn": 2807,
+        "tp": 12923
+      },
+      "val_selected_score": 0.7143
+    }
+  },
+  "shap_top_15": [
+    {
+      "feature": "cat__deposit_type_Non Refund",
+      "mean_abs_shap": 0.7637,
+      "share_pct": 15.47,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.999
+    },
+    {
+      "feature": "num__distance_to_pt_km",
+      "mean_abs_shap": 0.7142,
+      "share_pct": 14.47,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.41
+    },
+    {
+      "feature": "num__total_of_special_requests",
+      "mean_abs_shap": 0.6028,
+      "share_pct": 12.21,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.852
+    },
+    {
+      "feature": "cat__market_segment_Online TA",
+      "mean_abs_shap": 0.5212,
+      "share_pct": 10.56,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.938
+    },
+    {
+      "feature": "num__lead_time",
+      "mean_abs_shap": 0.341,
+      "share_pct": 6.91,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.645
+    },
+    {
+      "feature": "num__required_car_parking_spaces",
+      "mean_abs_shap": 0.3175,
+      "share_pct": 6.43,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.97
+    },
+    {
+      "feature": "cat__customer_type_Transient",
+      "mean_abs_shap": 0.1951,
+      "share_pct": 3.95,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.947
+    },
+    {
+      "feature": "num__adr",
+      "mean_abs_shap": 0.1694,
+      "share_pct": 3.43,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.752
+    },
+    {
+      "feature": "num__prior_cancel_ratio",
+      "mean_abs_shap": 0.1076,
+      "share_pct": 2.18,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.917
+    },
+    {
+      "feature": "cat__deposit_type_No Deposit",
+      "mean_abs_shap": 0.1036,
+      "share_pct": 2.1,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.998
+    },
+    {
+      "feature": "num__is_domestic",
+      "mean_abs_shap": 0.1019,
+      "share_pct": 2.06,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.915
+    },
+    {
+      "feature": "cat__market_segment_Offline TA/TO",
+      "mean_abs_shap": 0.0864,
+      "share_pct": 1.75,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.899
+    },
+    {
+      "feature": "num__arrival_date_week_number",
+      "mean_abs_shap": 0.0779,
+      "share_pct": 1.58,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.159
+    },
+    {
+      "feature": "cat__customer_type_Transient-Party",
+      "mean_abs_shap": 0.07,
+      "share_pct": 1.42,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.73
+    },
+    {
+      "feature": "num__lead_time_log",
+      "mean_abs_shap": 0.0652,
+      "share_pct": 1.32,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.937
+    }
+  ]
+}

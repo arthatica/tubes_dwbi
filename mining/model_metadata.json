@@ -1,5 +1,6 @@
 {
-  "model_name": "XGBoost Classifier (At-Booking Full: Internal + External DW)",
+  "model_name": "XGBoost Classifier Optimized (At-Booking Full + Domain FE + Natural Prior)",
+  "model_version": "2.0-optimized",
   "train_rows": 78054,
   "test_rows": 40509,
   "num_cols": [
@@ -46,13 +47,173 @@
     "customer_type",
     "region"
   ],
-  "metrics_test_2017": {
-    "roc_auc": 0.8669,
-    "recall": 0.6697,
-    "precision": 0.7537,
-    "f1_score": 0.7093,
-    "accuracy": 0.7868
+  "engineered_cols": [
+    "estimated_revenue",
+    "adr_per_person",
+    "weekend_ratio",
+    "prior_total_bookings",
+    "prior_cancel_ratio",
+    "is_family",
+    "month_sin",
+    "month_cos",
+    "lead_time_log"
+  ],
+  "optimal_threshold_f1": 0.2,
+  "optimal_threshold_f1_5": 0.2,
+  "best_hyperparameters": {
+    "subsample": 0.85,
+    "reg_lambda": 10.0,
+    "reg_alpha": 5.0,
+    "n_estimators": 300,
+    "min_child_weight": 5,
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "gamma": 0.1,
+    "colsample_bytree": 0.85
   },
+  "metrics_test_2017": {
+    "roc_auc": 0.8713,
+    "pr_auc": 0.8251,
+    "recall": 0.8216,
+    "precision": 0.6582,
+    "f1_score": 0.7309,
+    "accuracy": 0.765,
+    "brier_score": 0.1474,
+    "log_loss": 0.4358,
+    "ece_10bins": 0.0602,
+    "threshold": 0.2,
+    "confusion_matrix": {
+      "tn": 18068,
+      "fp": 6711,
+      "fn": 2807,
+      "tp": 12923
+    }
+  },
+  "baseline_metrics_test_2017": {
+    "roc_auc": 0.8657,
+    "pr_auc": 0.8222,
+    "recall": 0.6628,
+    "precision": 0.7589,
+    "f1_score": 0.7076,
+    "accuracy": 0.7873,
+    "brier_score": 0.1478,
+    "log_loss": 0.4437,
+    "ece_10bins": 0.0554,
+    "threshold": 0.5,
+    "confusion_matrix": {
+      "tn": 21467,
+      "fp": 3312,
+      "fn": 5304,
+      "tp": 10426
+    }
+  },
+  "shap_top_15": [
+    {
+      "feature": "cat__deposit_type_Non Refund",
+      "mean_abs_shap": 0.7637,
+      "share_pct": 15.47,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.999
+    },
+    {
+      "feature": "num__distance_to_pt_km",
+      "mean_abs_shap": 0.7142,
+      "share_pct": 14.47,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.41
+    },
+    {
+      "feature": "num__total_of_special_requests",
+      "mean_abs_shap": 0.6028,
+      "share_pct": 12.21,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.852
+    },
+    {
+      "feature": "cat__market_segment_Online TA",
+      "mean_abs_shap": 0.5212,
+      "share_pct": 10.56,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.938
+    },
+    {
+      "feature": "num__lead_time",
+      "mean_abs_shap": 0.341,
+      "share_pct": 6.91,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.645
+    },
+    {
+      "feature": "num__required_car_parking_spaces",
+      "mean_abs_shap": 0.3175,
+      "share_pct": 6.43,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.97
+    },
+    {
+      "feature": "cat__customer_type_Transient",
+      "mean_abs_shap": 0.1951,
+      "share_pct": 3.95,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.947
+    },
+    {
+      "feature": "num__adr",
+      "mean_abs_shap": 0.1694,
+      "share_pct": 3.43,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.752
+    },
+    {
+      "feature": "num__prior_cancel_ratio",
+      "mean_abs_shap": 0.1076,
+      "share_pct": 2.18,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.917
+    },
+    {
+      "feature": "cat__deposit_type_No Deposit",
+      "mean_abs_shap": 0.1036,
+      "share_pct": 2.1,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.998
+    },
+    {
+      "feature": "num__is_domestic",
+      "mean_abs_shap": 0.1019,
+      "share_pct": 2.06,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.915
+    },
+    {
+      "feature": "cat__market_segment_Offline TA/TO",
+      "mean_abs_shap": 0.0864,
+      "share_pct": 1.75,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.899
+    },
+    {
+      "feature": "num__arrival_date_week_number",
+      "mean_abs_shap": 0.0779,
+      "share_pct": 1.58,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.159
+    },
+    {
+      "feature": "cat__customer_type_Transient-Party",
+      "mean_abs_shap": 0.07,
+      "share_pct": 1.42,
+      "direction": "Menurunkan risiko batal",
+      "corr_with_shap": -0.73
+    },
+    {
+      "feature": "num__lead_time_log",
+      "mean_abs_shap": 0.0652,
+      "share_pct": 1.32,
+      "direction": "Menaikkan risiko batal",
+      "corr_with_shap": 0.937
+    }
+  ],
   "categories": {
     "hotel": [
       "City Hotel",
@@ -110,8 +271,7 @@
       "Antarctic",
       "Asia",
       "Europe",
-      "Oceania",
-      "Unknown"
+      "Oceania"
     ]
   },
   "external_medians": {
